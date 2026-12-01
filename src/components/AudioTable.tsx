@@ -33,6 +33,27 @@ type SortField =
   | "compression";
 type SortOrder = "asc" | "desc";
 
+/** Sort direction arrow. Rotated rather than redrawn, so the two states
+ *  cannot drift apart and the flip can animate. */
+const SortArrow: React.FC<{ order: SortOrder }> = ({ order }) => (
+  <svg
+    className="sort-arrow"
+    data-order={order}
+    viewBox="0 0 16 16"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      d="M8 13.5V3.5M4.25 7.25 8 3.5l3.75 3.75"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 const SORT_FIELDS: { field: SortField; label: string }[] = [
   { field: "title", label: "Name" },
   { field: "sampleFrequency", label: "Sample frequency" },
@@ -89,7 +110,7 @@ const SortButton: React.FC<{
 }> = ({ field, children, sortField, sortOrder, onSort }) => (
   <button onClick={() => onSort(field)}>
     {children}
-    {sortField === field && (sortOrder === "asc" ? <> ↑</> : <>↓</>)}
+    {sortField === field && <SortArrow order={sortOrder} />}
   </button>
 );
 
@@ -177,7 +198,7 @@ const AudioTable: React.FC<AudioTableProps> = ({ posts = [] }) => {
             sortOrder === "asc" ? "Sorted ascending" : "Sorted descending"
           }
         >
-          {sortOrder === "asc" ? "↑" : "↓"}
+          <SortArrow order={sortOrder} />
         </button>
       </div>
 
