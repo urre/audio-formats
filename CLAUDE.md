@@ -62,8 +62,10 @@ Conventions that are easy to get wrong:
 - `streaming` is an array of service names that must match the icon filenames in
   `public/icons/services/` (case-insensitive, hyphenated: `Amazon-Music`).
 - `compression` is free text, but only `Lossy` (lower-cased) turns the pill
-  red. The values in use are `Lossless`, `Lossy`, `Uncompressed` and Atmos's
-  `Lossy or Lossless` — uncompressed is deliberately not called lossless.
+  red. The values in use are `Lossless`, `Lossy` and `Uncompressed` —
+  uncompressed is deliberately not called lossless. Keep it to one word: a
+  format that varies by carrier takes the value it is actually distributed
+  as, and the description explains the nuance (see Dolby Atmos).
 - `highres` means the format is *commonly distributed* as high-resolution
   audio (lossless, 24-bit, 88.2 kHz or above) — not merely that it could hold
   such a file. Monkey's Audio is lossless and 24/192-capable but `false`,

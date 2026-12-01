@@ -3,6 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import { getCollection, render } from "astro:content";
 import BlogPost from "../layouts/BlogPost.astro";
 import { AUTHOR, SITE_TITLE, SITE_URL, ogImageFor } from "../consts";
+import { serviceIcon, serviceLabel, serviceUrl } from "../services";
 
 export async function getStaticPaths() {
   const posts = await getCollection("formats");
@@ -83,6 +84,37 @@ const schema = [
                     height={208}
                     decoding="async"
                   />
+                ) : label === "Streaming services" ? (
+                  <div class="spec-services">
+                    {d.streaming?.map((stream) => {
+                      const href = serviceUrl(stream);
+                      const icon = (
+                        <>
+                          <img
+                            src={serviceIcon(stream)}
+                            alt=""
+                            width={28}
+                            height={28}
+                            decoding="async"
+                          />
+                          <span>{serviceLabel(stream)}</span>
+                        </>
+                      );
+                      return href ? (
+                        <a
+                          class="service-link"
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={`${d.title} on ${serviceLabel(stream)}`}
+                        >
+                          {icon}
+                        </a>
+                      ) : (
+                        <span class="service-link">{icon}</span>
+                      );
+                    })}
+                  </div>
                 ) : (
                   value
                 )

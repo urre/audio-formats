@@ -546,17 +546,44 @@ main article > :last-child {
   margin-bottom: var(--size-3);
 }
 
-/* ---- Header nav ---- */
-header {
-  max-width: 70ch;
-  margin-inline: auto;
-  margin-bottom: var(--size-5);
+/* ---- Site header ---- */
+.site-header {
+  margin-bottom: var(--size-6);
 }
 
-header nav {
+.site-brand {
+  display: inline-block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.site-title {
+  margin: 0;
+  font-size: var(--font-size-3);
+  font-weight: var(--font-weight-7);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--gray-9);
+}
+
+.site-brand:hover .site-title,
+.site-brand:focus-visible .site-title {
+  text-decoration: underline;
+  text-underline-offset: var(--size-1);
+}
+
+/* Service links in the spec list, same treatment as the table. */
+.spec-services {
   display: flex;
-  align-items: center;
-  gap: var(--size-1);
+  flex-wrap: wrap;
+  gap: var(--size-2) var(--size-4);
+}
+
+.spec-services img {
+  width: var(--size-6);
+  height: var(--size-6);
+  object-fit: contain;
+  filter: invert(1);
 }
 
 /* High-Res badge in the spec list. Keeps its own colours, like the table. */

@@ -1,9 +1,18 @@
 ---
-import HeaderLink from "./HeaderLink.astro";
+import { SITE_TITLE } from "../consts";
+
+interface Props {
+  /** True on the home page, where the site name is the page's own h1.
+   *  On a format page the h1 is the format, so the brand is a plain span. */
+  heading?: boolean;
+}
+
+const { heading = false } = Astro.props;
+const Title = heading ? "h1" : "span";
 ---
 
-<header>
-  <nav>
-    <HeaderLink href="/">Home</HeaderLink>
-  </nav>
+<header class="site-header">
+  <a class="site-brand" href="/">
+    <Title class="site-title">{SITE_TITLE}</Title>
+  </a>
 </header>
