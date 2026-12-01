@@ -1,5 +1,6 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import {
   AUTHOR,
@@ -67,7 +68,7 @@ const schema = [
   </head>
 
   <body>
-    <h1 class="visually-hidden">{SITE_TITLE}</h1>
+    <Header heading />
     <AudioTable posts={data} client:idle />
     <Footer />
   </body>

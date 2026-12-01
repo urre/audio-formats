@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { serviceIcon, serviceLabel, serviceUrl } from "../services";
 
 interface AudioFormatData {
   title: string;
@@ -31,22 +32,6 @@ type SortField =
   | "bitRate"
   | "compression";
 type SortOrder = "asc" | "desc";
-
-/** Where each service icon links. Keys match the `streaming` values in the
- *  format frontmatter, which also name the icon files. */
-const SERVICE_URLS: Record<string, string> = {
-  apple: "https://music.apple.com",
-  spotify: "https://open.spotify.com",
-  tidal: "https://tidal.com",
-  qobuz: "https://www.qobuz.com",
-  deezer: "https://www.deezer.com",
-  "amazon-music": "https://music.amazon.com",
-  "youtube-music": "https://music.youtube.com",
-  pandora: "https://www.pandora.com"
-};
-
-/** "Amazon-Music" is an icon filename, not a brand name. */
-const serviceLabel = (stream: string) => stream.replace(/-/g, " ");
 
 const SORT_FIELDS: { field: SortField; label: string }[] = [
   { field: "title", label: "Name" },
@@ -313,11 +298,11 @@ const AudioTable: React.FC<AudioTableProps> = ({ posts = [] }) => {
                 {post.data.streaming && post.data.streaming.length > 0 ? (
                   <div>
                     {post.data.streaming.map((stream) => {
-                      const href = SERVICE_URLS[stream.toLowerCase()];
+                      const href = serviceUrl(stream);
                       const icon = (
                         <>
                           <img
-                            src={`/icons/services/${stream.toLowerCase()}.svg`}
+                            src={serviceIcon(stream)}
                             alt=""
                             width={28}
                             height={28}
