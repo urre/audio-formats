@@ -3,23 +3,43 @@ import type { CollectionEntry } from "astro:content";
 import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-type Props = CollectionEntry<"formats">["data"];
+import "../styles/global.css";
 
-const {
-  title,
-  description,
-} = Astro.props;
+type Props = CollectionEntry<"formats">["data"] & {
+  /** JSON-LD for this page, forwarded to BaseHead. */
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+  type?: "website" | "article";
+};
+
+const { title, description, logo, schema, type = "article" } = Astro.props;
 ---
 
 <html lang="en" class="dark">
   <head>
-    <BaseHead title={title} description={description} />
+    <BaseHead
+      title={title}
+      description={description}
+      schema={schema}
+      type={type}
+    />
   </head>
 
   <body>
     <Header />
     <main>
       <article>
+        {
+          logo && (
+            <img
+              class="format-logo"
+              src={logo}
+              alt={`${title} logo`}
+              width={68}
+              height={44}
+              decoding="async"
+            />
+          )
+        }
         <h1>
           {title}
         </h1>

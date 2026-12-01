@@ -1,4 +1,4 @@
-@import "https://unpkg.com/open-props";
+@import "open-props/open-props.min.css";
 
 /* CSS Reset & Baseline */
 *,
@@ -23,7 +23,12 @@ body {
   line-height: var(--font-lineheight-3);
   color: var(--text-1);
   padding-block: clamp(var(--size-5), 3vw, var(--size-9));
-  padding-inline: clamp(var(--size-5), 3vw, var(--size-9));
+  padding-inline: calc(
+      clamp(var(--size-5), 3vw, var(--size-9)) + env(safe-area-inset-left, 0px)
+    )
+    calc(
+      clamp(var(--size-5), 3vw, var(--size-9)) + env(safe-area-inset-right, 0px)
+    );
 
   background-color: var(--gray-0);
 }
@@ -64,17 +69,10 @@ a {
 }
 
 .table-wrapper {
-  overflow-x: auto;
   margin-bottom: var(--size-4);
   border-radius: var(--radius-3);
   background-color: white;
   border: 1px solid var(--gray-3);
-}
-
-@media screen and (max-width: 768px) {
-  .table-wrapper table {
-    width: max-content;
-  }
 }
 
 table {
@@ -82,8 +80,27 @@ table {
   border-collapse: collapse;
 }
 
-thead {
-  background-color: var(--gray-0);
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--gray-1);
+}
+
+/* Column headings wrap rather than forcing the table wider than the screen. */
+@media (max-width: 1200px) {
+  th {
+    white-space: normal;
+  }
+}
+
+/* The prose column is what pushes the table over the available width. */
+td[data-label="Description"] {
+  /* Auto table layout starves this column otherwise, which makes every row
+     tall and narrow. A stated width is a strong hint to the layout algorithm. */
+  width: 34ch;
+  min-width: 26ch;
+  text-wrap: pretty;
 }
 
 thead button {
@@ -93,6 +110,18 @@ thead button {
   cursor: pointer;
   font-weight: var(--font-weight-6);
   white-space: nowrap;
+  /* no double-tap-zoom wait, so the sort fires on the first tap */
+  touch-action: manipulation;
+  /* a control's label is not content: long-press shouldn't select it */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: opacity 120ms var(--ease-out-3, ease-out);
+}
+
+/* press feedback on touch-down, which is when a native control responds */
+thead button:active {
+  opacity: 0.6;
 }
 
 .pill {
@@ -115,14 +144,21 @@ th {
   white-space: nowrap;
 }
 
+/* every logo gets the same box and is fitted inside it, so wide and tall
+   artwork read as one size instead of scaling off their own aspect ratio */
 [aria-label="Logo"] img {
-  max-width: clamp(var(--size-9), 12vw, var(--size-11));
-  height: auto;
+  width: clamp(3rem, 10vw, 4.25rem);
+  height: clamp(2rem, 7vw, 2.75rem);
+  object-fit: contain;
+  object-position: left center;
   filter: invert(1);
 }
 
 [aria-label="High-res"] img {
-  max-width: clamp(var(--size-6), 12vw, var(--size-8));
+  /* width + aspect-ratio, not max-width + auto: the box is known before the
+     SVG arrives, so the row doesn't grow when it does */
+  width: clamp(var(--size-6), 12vw, var(--size-8));
+  aspect-ratio: 206.25 / 208.46;
   height: auto;
   filter: invert(1);
 }
@@ -138,8 +174,11 @@ th {
   }
 
   img {
-    max-width: var(--size-6);
-    height: auto;
+    /* every service logo is square; fixing both axes reserves the row height
+       up front instead of letting each icon resize the row as it loads */
+    width: var(--size-6);
+    height: var(--size-6);
+    object-fit: contain;
     filter: invert(1);
   }
 }
@@ -154,18 +193,366 @@ tbody tr {
   transition-duration: 0.15s;
 }
 
-tr:hover {
-  background-color: var(--gray-0);
-}
+/* touch fakes :hover and leaves it stuck on the tapped row until the next tap */
+@media (hover: hover) and (pointer: fine) {
+  tbody tr:hover {
+    background-color: var(--gray-1);
+  }
 
-/* Responsive tables */
-@media (max-width: 768px) {
-  table {
-    display: block;
-    overflow-x: auto;
+  /* The row carries a link to the format's own page, which is easy to miss.
+     Hovering anywhere on the row brings the arrow out to say so. */
+  tbody tr:hover .format-link::after,
+  .format-link:focus-visible::after {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  tbody tr:hover .format-link {
+    border-bottom-color: currentColor;
   }
 }
 
 img[alt="High-Res Audio"] {
   filter: unset;
+}
+
+/* The format name in the table is the link to its own page. */
+.format-link {
+  color: inherit;
+  text-decoration: none;
+  font-weight: var(--font-weight-6);
+  border-bottom: 1px solid var(--gray-4);
+}
+
+.format-link:hover,
+.format-link:focus-visible {
+  border-bottom-color: currentColor;
+}
+
+.format-link::after {
+  content: "→";
+  display: inline-block;
+  margin-left: var(--size-2);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 140ms var(--ease-out-3, ease-out),
+    transform 140ms var(--ease-out-3, ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .format-link::after {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Single format page */
+main {
+  max-width: 70ch;
+  margin-inline: auto;
+}
+
+.spec-list {
+  margin-block: var(--size-5);
+  border-top: 1px solid var(--gray-3);
+}
+
+.spec-row {
+  display: grid;
+  grid-template-columns: minmax(10rem, 14rem) 1fr;
+  gap: var(--size-3);
+  padding-block: var(--size-3);
+  border-bottom: 1px solid var(--gray-3);
+}
+
+.spec-row dt {
+  font-weight: var(--font-weight-6);
+  color: var(--gray-7);
+}
+
+.spec-row dd {
+  margin: 0;
+}
+
+/* One column once the label and value can no longer sit side by side. */
+@media (max-width: 540px) {
+  .spec-row {
+    grid-template-columns: 1fr;
+    gap: var(--size-1);
+  }
+}
+
+/* An h1 the page needs for structure but the design does not show. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Not high-res: an explicit answer instead of a blank cell. */
+.no-highres {
+  color: var(--gray-5);
+}
+
+/* Sorting on a phone, where the column headers are not on screen. */
+.sort-bar {
+  display: none;
+  align-items: center;
+  gap: var(--size-2);
+  margin-bottom: var(--size-3);
+}
+
+.sort-bar label {
+  font-weight: var(--font-weight-6);
+  color: var(--gray-7);
+}
+
+.sort-bar select {
+  flex: 1;
+  /* Drop the platform chevron so the control can be spaced properly; the
+     replacement sits inset from the edge rather than jammed against it. */
+  appearance: none;
+  min-height: 44px;
+  padding-block: var(--size-2);
+  padding-inline: var(--size-3) var(--size-7);
+  border: 1px solid var(--gray-4);
+  border-radius: var(--radius-2);
+  background-color: white;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%23868e96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--size-3) center;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.sort-bar select:hover {
+  border-color: var(--gray-6);
+}
+
+.sort-direction {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 1px solid var(--gray-4);
+  border-radius: var(--radius-2);
+  background-color: white;
+  font-size: var(--font-size-2);
+  line-height: 1;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms var(--ease-out-3, ease-out),
+    border-color 120ms var(--ease-out-3, ease-out);
+}
+
+.sort-direction:hover {
+  border-color: var(--gray-6);
+}
+
+.sort-direction:active {
+  background-color: var(--gray-2);
+}
+
+/* One visible focus treatment for both controls. */
+.sort-bar select:focus-visible,
+.sort-direction:focus-visible {
+  outline: 2px solid var(--gray-8);
+  outline-offset: 2px;
+}
+
+/* ---- Phone: one card per format, instead of nine columns side by side ---- */
+@media (max-width: 768px) {
+  .table-wrapper {
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .sort-bar {
+    display: flex;
+  }
+
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+    width: 100%;
+  }
+
+  /* The headings become each card's own row labels below. */
+  thead {
+    display: none;
+  }
+
+  tbody tr {
+    background-color: white;
+    border: 1px solid var(--gray-3);
+    border-radius: var(--radius-3);
+    padding: var(--size-4);
+    margin-bottom: var(--size-3);
+  }
+
+  td {
+    display: grid;
+    grid-template-columns: minmax(0, 7.5rem) 1fr;
+    gap: var(--size-2);
+    align-items: start;
+    padding: var(--size-2) 0;
+    border-bottom: 1px solid var(--gray-2);
+  }
+
+  td::before {
+    content: attr(data-label);
+    font-weight: var(--font-weight-6);
+    font-size: var(--font-size-0);
+    color: var(--gray-7);
+  }
+
+  td:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  /* Logo, name and description read as the card's header, unlabelled. */
+  td[data-label="Logo"],
+  td[data-label="Name"],
+  td[data-label="Description"] {
+    display: block;
+    border-bottom: 0;
+    padding-block: 0;
+  }
+
+  td[data-label="Logo"]::before,
+  td[data-label="Name"]::before,
+  td[data-label="Description"]::before {
+    content: none;
+  }
+
+  td[data-label="Name"] .format-link {
+    font-size: var(--font-size-4);
+    border-bottom: 0;
+  }
+
+  td[data-label="Description"] {
+    /* The table-layout width hint above must not apply to a block card row. */
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    color: var(--gray-7);
+    padding-bottom: var(--size-3);
+    margin-bottom: var(--size-2);
+    border-bottom: 1px solid var(--gray-2);
+  }
+
+  /* The fluid width is for a table column; a card row sets its own. */
+  [aria-label="Streaming services"] {
+    width: 100%;
+  }
+}
+
+/* ---- Footer ---- */
+footer {
+  text-align: center;
+  padding-top: var(--size-8);
+  padding-bottom: var(--size-5);
+  color: var(--gray-7);
+  font-size: var(--font-size-0);
+}
+
+/* Streaming service icons link out to the service. */
+.service-link {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.service-link:hover span,
+a.service-link:focus-visible span {
+  text-decoration: underline;
+}
+
+.no-streaming {
+  color: var(--gray-6);
+}
+
+/* Small outlined button, transparent until hovered. */
+.button-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-2);
+  padding: var(--size-2) var(--size-3);
+  border: 1px solid var(--gray-4);
+  border-radius: var(--radius-2);
+  background-color: transparent;
+  color: var(--gray-8);
+  font-size: var(--font-size-0);
+  font-weight: var(--font-weight-6);
+  text-decoration: none;
+  line-height: 1;
+  min-height: 36px;
+  transition: background-color 120ms var(--ease-out-3, ease-out),
+    border-color 120ms var(--ease-out-3, ease-out);
+}
+
+.button-ghost:hover,
+.button-ghost:focus-visible {
+  background-color: var(--gray-1);
+  border-color: var(--gray-6);
+  color: var(--gray-9);
+}
+
+/* Single format page: lift the content off the grey page background, matching
+   the table card on the home page. */
+main article {
+  background-color: white;
+  border: 1px solid var(--gray-3);
+  border-radius: var(--radius-3);
+  padding: clamp(var(--size-4), 4vw, var(--size-7));
+}
+
+main article > h1:first-child {
+  margin-top: 0;
+}
+
+main article > :last-child {
+  margin-bottom: 0;
+}
+
+/* Format logo above the title. Same inversion as the table, since the source
+   artwork is light-on-transparent. */
+.format-logo {
+  display: block;
+  width: auto;
+  height: var(--size-9);
+  max-width: 15rem;
+  object-fit: contain;
+  object-position: left center;
+  filter: invert(1);
+  margin-bottom: var(--size-3);
+}
+
+/* ---- Header nav ---- */
+header {
+  max-width: 70ch;
+  margin-inline: auto;
+  margin-bottom: var(--size-5);
+}
+
+header nav {
+  display: flex;
+  align-items: center;
+  gap: var(--size-1);
 }
