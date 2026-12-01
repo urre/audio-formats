@@ -98,8 +98,8 @@ thead th {
 td[data-label="Description"] {
   /* Auto table layout starves this column otherwise, which makes every row
      tall and narrow. A stated width is a strong hint to the layout algorithm. */
-  width: 34ch;
-  min-width: 26ch;
+  width: 32ch;
+  min-width: 22ch;
   text-wrap: pretty;
 }
 
@@ -370,8 +370,10 @@ main {
   outline-offset: 2px;
 }
 
-/* ---- Phone: one card per format, instead of nine columns side by side ---- */
-@media (max-width: 768px) {
+/* ---- Phone and tablet: one card per format, instead of nine columns ----
+   The table only has room for nine columns on a wide desktop window; below
+   that the cells squeeze to a few characters each, so cards take over. */
+@media (max-width: 1279px) {
   .table-wrapper {
     background-color: transparent;
     border: 0;
