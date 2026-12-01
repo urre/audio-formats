@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
 import {
-  AUTHOR,
   OG_HEIGHT,
   OG_WIDTH,
   SITE_TITLE,
@@ -179,15 +178,6 @@ export async function getStaticPaths() {
         description: SITE_TAGLINE,
         accent: INK,
         facts: [`${formats.length} formats`, "Lossless & lossy"]
-      }
-    },
-    {
-      params: { slug: "about" },
-      props: {
-        title: "About",
-        description: SITE_TAGLINE,
-        accent: INK,
-        facts: [AUTHOR.name]
       }
     },
     ...formats.map((format) => ({
