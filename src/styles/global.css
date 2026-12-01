@@ -593,3 +593,31 @@ main article > :last-child {
   height: auto;
   display: block;
 }
+
+/* Sort direction arrow, shared by the column headers and the mobile button. */
+.sort-arrow {
+  width: 0.9em;
+  height: 0.9em;
+  flex: none;
+  transition: transform 140ms var(--ease-out-3, ease-out);
+}
+
+thead .sort-arrow {
+  margin-left: var(--size-1);
+  vertical-align: -0.1em;
+}
+
+.sort-arrow[data-order="desc"] {
+  transform: rotate(180deg);
+}
+
+.sort-direction .sort-arrow {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sort-arrow {
+    transition: none;
+  }
+}
