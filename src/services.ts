@@ -6,7 +6,7 @@
  * Those same values name the icon files in public/icons/services/.
  */
 export const SERVICE_URLS: Record<string, string> = {
-  apple: "https://music.apple.com",
+  "apple-music": "https://music.apple.com",
   spotify: "https://open.spotify.com",
   tidal: "https://tidal.com",
   qobuz: "https://www.qobuz.com",
