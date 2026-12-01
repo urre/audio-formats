@@ -43,7 +43,7 @@ export const GET: APIRoute = async ({ site }) => {
           field("Sample frequency", d.sampleFrequency),
           field("Bit depth", d.bitDepth),
           field("Bit rate", d.bitRate),
-          field("High-res capable", d.highres ? "Yes" : "No"),
+          field("High-res", d.highres ? "Yes" : "No"),
           field("File extensions", d.fileFormats?.join(", ")),
           field(
             "Streaming services",
@@ -55,8 +55,12 @@ export const GET: APIRoute = async ({ site }) => {
     }),
     "## Notes",
     "",
-    "- `High-res capable` describes what the format can carry, not what a given",
-    "  release or streaming tier actually delivers.",
+    "- `High-res` marks the formats commonly distributed as high-resolution",
+    "  audio: lossless, 24-bit, 88.2 kHz or above. A format that can technically",
+    "  hold such a file but is not sold that way, such as Monkey's Audio, is No.",
+    "- MQA is No because it is lossy and never bit-perfect. Dolby Atmos is No",
+    "  because streamed Atmos is lossy E-AC-3 JOC at 48 kHz; only Blu-ray",
+    "  TrueHD carries a lossless mix.",
     "- Streaming availability changes often; figures reflect the last update above.",
     ""
   ].join("\n");

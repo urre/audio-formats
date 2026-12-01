@@ -536,8 +536,8 @@ main article > :last-child {
 .format-logo {
   display: block;
   width: auto;
-  height: var(--size-9);
-  max-width: 15rem;
+  height: var(--size-10);
+  max-width: 18rem;
   object-fit: contain;
   object-position: left center;
   filter: invert(1);
@@ -555,4 +555,12 @@ header nav {
   display: flex;
   align-items: center;
   gap: var(--size-1);
+}
+
+/* High-Res badge in the spec list. Keeps its own colours, like the table. */
+.highres-badge {
+  width: var(--size-8);
+  aspect-ratio: 206.25 / 208.46;
+  height: auto;
+  display: block;
 }
