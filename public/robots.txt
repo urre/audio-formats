@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://audio-and-formats.vercel.app/sitemap-index.xml

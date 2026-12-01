@@ -1,26 +1,74 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
-import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
+import {
+  AUTHOR,
+  SITE_TITLE,
+  SITE_DESCRIPTION,
+  SITE_TAGLINE,
+  SITE_URL
+} from "../consts";
 import { getCollection } from "astro:content";
 import AudioTable from "../components/AudioTable";
-import '../styles/global.css';
+import "../styles/global.css";
 
-const data = await getCollection('formats', ({ data }: { data: { draft?: boolean, pubDate: Date } }) => {
-    return import.meta.env.PROD ? data.draft !== true : true
-})
+const data = await getCollection(
+  "formats",
+  ({ data }: { data: { draft?: boolean; pubDate: Date } }) => {
+    return import.meta.env.PROD ? data.draft !== true : true;
+  }
+);
 
-data.sort((a: typeof data[0], b: typeof data[0]) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+// AudioTable sorts by title on render, so the table's order comes from the
+// island, not from here. Sorted anyway so the list in the structured data
+// below has a stable, meaningful order.
+data.sort((a: (typeof data)[0], b: (typeof data)[0]) =>
+  a.data.title.localeCompare(b.data.title)
+);
+
+const base = Astro.site ?? new URL(SITE_URL);
+
+const schema = [
+  {
+    "@type": "WebSite",
+    "@id": `${base.href}#website`,
+    url: base.href,
+    name: SITE_TITLE,
+    description: SITE_TAGLINE,
+    inLanguage: "en",
+    publisher: { "@type": "Person", name: AUTHOR.name, url: AUTHOR.url }
+  },
+  {
+    "@type": "ItemList",
+    name: "Digital audio formats",
+    description: SITE_TAGLINE,
+    numberOfItems: data.length,
+    itemListOrder: "https://schema.org/ItemListOrderAscending",
+    itemListElement: data.map((post, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: post.data.title,
+      description: post.data.description,
+      url: new URL(`/${post.id}/`, base).href
+    }))
+  }
+];
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+    <BaseHead
+      title={SITE_TITLE}
+      description={SITE_DESCRIPTION}
+      schema={schema}
+      type="website"
+    />
   </head>
 
   <body>
-    <AudioTable posts={data} client:load />
+    <h1 class="visually-hidden">{SITE_TITLE}</h1>
+    <AudioTable posts={data} client:idle />
     <Footer />
   </body>
 </html>

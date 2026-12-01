@@ -1,40 +1,107 @@
 ---
+import {
+  AUTHOR,
+  OG_HEIGHT,
+  OG_WIDTH,
+  SITE_LANG,
+  SITE_TITLE,
+  SITE_URL,
+  ogImageFor
+} from "../consts";
 
 export interface Props {
   title: string;
   description: string;
+  /** Override the generated social card. Defaults to the card built for this path. */
   image?: string;
+  /** og:type — "website" for the index, "article" for a format page. */
+  type?: "website" | "article";
+  /** JSON-LD. One object or several; rendered as a single @graph. */
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const {
+  title,
+  description,
+  image,
+  type = "website",
+  schema,
+  noindex = false
+} = Astro.props;
 
-const { title, description, image = "/placeholder-social.jpg" } = Astro.props;
+// Astro.site is set in astro.config.mjs; SITE_URL is the fallback so a missing
+// config can never silently emit example.com canonicals again.
+const base = Astro.site ?? new URL(SITE_URL);
+const canonicalURL = new URL(Astro.url.pathname, base);
+const socialImage = new URL(image ?? ogImageFor(Astro.url.pathname), base);
+
+// The index sets its own title; every other page gets the site name appended.
+const pageTitle = title === SITE_TITLE ? title : `${title} — ${SITE_TITLE}`;
+
+const graph = schema
+  ? {
+      "@context": "https://schema.org",
+      "@graph": Array.isArray(schema) ? schema : [schema]
+    }
+  : null;
 ---
 
 <!-- Global Metadata -->
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+/>
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#f8f9fa" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta name="generator" content={Astro.generator} />
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
+<link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
 
 <!-- Primary Meta Tags -->
-<title>{title}</title>
-<meta name="title" content={title} />
+<title>{pageTitle}</title>
+<meta name="title" content={pageTitle} />
 <meta name="description" content={description} />
+<meta name="author" content={AUTHOR.name} />
+<meta
+  name="robots"
+  content={noindex
+    ? "noindex, nofollow"
+    : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}
+/>
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
-<meta property="og:title" content={title} />
+<meta property="og:type" content={type} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:site_name" content={SITE_TITLE} />
+<meta property="og:locale" content={SITE_LANG} />
+<meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, Astro.url)} />
+<meta property="og:image" content={socialImage} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content={String(OG_WIDTH)} />
+<meta property="og:image:height" content={String(OG_HEIGHT)} />
+<meta property="og:image:alt" content={`${title} — ${description}`} />
 
-<!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, Astro.url)} />
+<!-- Twitter. These are name=, not property=: the card parser wants meta names. -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={pageTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={socialImage} />
+<meta name="twitter:image:alt" content={`${title} — ${description}`} />
+
+<!-- Structured data -->
+{
+  graph && (
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(graph)}
+    />
+  )
+}
