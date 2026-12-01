@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { SITE_TITLE, SITE_TAGLINE, SITE_URL, AUTHOR } from "../consts";
+import { serviceLabel } from "../services";
 
 /**
  * /llms.txt — the generative-engine counterpart to robots.txt + sitemap.xml.
@@ -47,7 +48,9 @@ export const GET: APIRoute = async ({ site }) => {
           field("File extensions", d.fileFormats?.join(", ")),
           field(
             "Streaming services",
-            d.streaming?.length ? d.streaming.join(", ") : "None"
+            d.streaming?.length
+              ? d.streaming.map(serviceLabel).join(", ")
+              : "None"
           )
         ].filter(Boolean),
         ""
