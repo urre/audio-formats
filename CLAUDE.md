@@ -64,6 +64,11 @@ Conventions that are easy to get wrong:
 - `compression` is free text, but only `Lossy` (lower-cased) turns the pill
   red. The values in use are `Lossless`, `Lossy`, `Uncompressed` and Atmos's
   `Lossy or Lossless` — uncompressed is deliberately not called lossless.
+- `highres` means the format is *commonly distributed* as high-resolution
+  audio (lossless, 24-bit, 88.2 kHz or above) — not merely that it could hold
+  such a file. Monkey's Audio is lossless and 24/192-capable but `false`,
+  because nobody sells hi-res in it. MQA is `false` because it is lossy, and
+  Dolby Atmos because what streams is lossy E-AC-3 JOC at 48 kHz.
 - `audiophileLevel` is an emoji, used as a rough cost/snobbery rating.
 - `draft: true` hides a format from the home page in production builds only.
 

@@ -27,7 +27,7 @@ const specs = [
   ["Bit depth", d.bitDepth],
   ["Bit rate", d.bitRate],
   ["Compression", d.compression],
-  ["High-res capable", d.highres === undefined ? undefined : d.highres ? "Yes" : "No"],
+  ["High-res", d.highres === undefined ? undefined : d.highres ? "Yes" : "No"],
   ["File extensions", d.fileFormats?.join(", ")],
   ["Streaming services", d.streaming?.length ? d.streaming.join(", ") : undefined]
 ].filter(([, value]) => Boolean(value)) as [string, string][];
@@ -72,7 +72,22 @@ const schema = [
         {specs.map(([label, value]) => (
           <div class="spec-row">
             <dt>{label}</dt>
-            <dd>{value}</dd>
+            <dd>
+              {
+                label === "High-res" && d.highres ? (
+                  <img
+                    class="highres-badge"
+                    src="/icons/technologies/highres.svg"
+                    alt="High-Res Audio"
+                    width={206}
+                    height={208}
+                    decoding="async"
+                  />
+                ) : (
+                  value
+                )
+              }
+            </dd>
           </div>
         ))}
       </dl>
