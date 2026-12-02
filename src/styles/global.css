@@ -1,5 +1,27 @@
 @import "open-props/open-props.min.css";
 
+/* ---- Tokens ----
+   open-props ships the easings but not the text colours: --text-1 and --text-0
+   live in its normalize layer, which this site does not import. Every
+   `color: var(--text-1)` was therefore invalid and fell back to the browser
+   default — pure #000 on a #f8f9fa page. Defined here against the same grey
+   ramp everything else uses.
+
+   The easings are named for the job rather than numbered. Both are stronger
+   than the CSS keywords: plain `ease-out` barely moves in its first frames,
+   which is exactly when a press or a hover is being judged. */
+:root {
+  --text-1: var(--gray-9);
+  --text-0: var(--gray-8);
+
+  /* entering, exiting, and anything that should feel immediate */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* press feedback lands on touch-down; hover can afford to be calmer */
+  --press: 120ms;
+  --hover: 150ms;
+}
+
 /* CSS Reset & Baseline */
 *,
 *::before,
@@ -116,12 +138,16 @@ thead button {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  transition: opacity 120ms var(--ease-out-3, ease-out);
+  transition: opacity var(--press) var(--ease-out),
+    transform var(--press) var(--ease-out);
 }
 
-/* press feedback on touch-down, which is when a native control responds */
+/* Press feedback on touch-down, which is when a native control responds.
+   The scale is what sells it: opacity alone reads as a state change, a scale
+   reads as the control taking the press. */
 thead button:active {
   opacity: 0.6;
+  transform: scale(0.97);
 }
 
 .pill {
@@ -188,9 +214,11 @@ td {
   padding: var(--size-4) var(--size-3);
 }
 
+/* Naming the property matters here. With only a duration and a timing
+   function this was `transition: all`, so every property that happened to
+   change on a row animated — including the ones the sort reorders. */
 tbody tr {
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 0.15s;
+  transition: background-color var(--hover) var(--ease-out);
 }
 
 /* touch fakes :hover and leaves it stuck on the tapped row until the next tap */
@@ -222,11 +250,19 @@ img[alt="High-Res Audio"] {
   text-decoration: none;
   font-weight: var(--font-weight-6);
   border-bottom: 1px solid var(--gray-4);
+  transition: border-color var(--hover) var(--ease-out);
 }
 
-.format-link:hover,
+/* Keyboard focus is not hover: it has to work on a touch device too, so it
+   stays outside the pointer query below. */
 .format-link:focus-visible {
   border-bottom-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .format-link:hover {
+    border-bottom-color: currentColor;
+  }
 }
 
 .format-link::after {
@@ -235,15 +271,8 @@ img[alt="High-Res Audio"] {
   margin-left: var(--size-2);
   opacity: 0;
   transform: translateX(-4px);
-  transition: opacity 140ms var(--ease-out-3, ease-out),
-    transform 140ms var(--ease-out-3, ease-out);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .format-link::after {
-    transition: none;
-    transform: none;
-  }
+  transition: opacity 140ms var(--ease-out),
+    transform 140ms var(--ease-out);
 }
 
 /* Single format page */
@@ -333,8 +362,10 @@ main {
   touch-action: manipulation;
 }
 
-.sort-bar select:hover {
-  border-color: var(--gray-6);
+@media (hover: hover) and (pointer: fine) {
+  .sort-bar select:hover {
+    border-color: var(--gray-6);
+  }
 }
 
 .sort-direction {
@@ -351,23 +382,20 @@ main {
   color: inherit;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 120ms var(--ease-out-3, ease-out),
-    border-color 120ms var(--ease-out-3, ease-out);
+  transition: background-color var(--press) var(--ease-out),
+    border-color var(--press) var(--ease-out),
+    transform var(--press) var(--ease-out);
 }
 
-.sort-direction:hover {
-  border-color: var(--gray-6);
+@media (hover: hover) and (pointer: fine) {
+  .sort-direction:hover {
+    border-color: var(--gray-6);
+  }
 }
 
 .sort-direction:active {
   background-color: var(--gray-2);
-}
-
-/* One visible focus treatment for both controls. */
-.sort-bar select:focus-visible,
-.sort-direction:focus-visible {
-  outline: 2px solid var(--gray-8);
-  outline-offset: 2px;
+  transform: scale(0.97);
 }
 
 /* ---- Phone and tablet: one card per format, instead of nine columns ----
@@ -446,6 +474,13 @@ main {
     border-bottom: 0;
   }
 
+  /* There is no hover on a touch device to reveal the arrow, and without it
+     the card's title does not read as a link at all. Show it outright. */
+  td[data-label="Name"] .format-link::after {
+    opacity: 1;
+    transform: none;
+  }
+
   td[data-label="Description"] {
     /* The table-layout width hint above must not apply to a block card row. */
     width: auto;
@@ -481,9 +516,14 @@ footer {
   text-decoration: none;
 }
 
-a.service-link:hover span,
 a.service-link:focus-visible span {
   text-decoration: underline;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.service-link:hover span {
+    text-decoration: underline;
+  }
 }
 
 .no-streaming {
@@ -505,15 +545,28 @@ a.service-link:focus-visible span {
   text-decoration: none;
   line-height: 1;
   min-height: 36px;
-  transition: background-color 120ms var(--ease-out-3, ease-out),
-    border-color 120ms var(--ease-out-3, ease-out);
+  transition: background-color var(--press) var(--ease-out),
+    border-color var(--press) var(--ease-out),
+    color var(--press) var(--ease-out),
+    transform var(--press) var(--ease-out);
 }
 
-.button-ghost:hover,
 .button-ghost:focus-visible {
   background-color: var(--gray-1);
   border-color: var(--gray-6);
   color: var(--gray-9);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button-ghost:hover {
+    background-color: var(--gray-1);
+    border-color: var(--gray-6);
+    color: var(--gray-9);
+  }
+}
+
+.button-ghost:active {
+  transform: scale(0.97);
 }
 
 /* Single format page: lift the content off the grey page background, matching
@@ -566,10 +619,16 @@ main article > :last-child {
   color: var(--gray-9);
 }
 
-.site-brand:hover .site-title,
 .site-brand:focus-visible .site-title {
   text-decoration: underline;
   text-underline-offset: var(--size-1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-brand:hover .site-title {
+    text-decoration: underline;
+    text-underline-offset: var(--size-1);
+  }
 }
 
 /* Service links in the spec list, same treatment as the table. */
@@ -599,7 +658,7 @@ main article > :last-child {
   width: 0.9em;
   height: 0.9em;
   flex: none;
-  transition: transform 140ms var(--ease-out-3, ease-out);
+  transition: transform 140ms var(--ease-out);
 }
 
 thead .sort-arrow {
@@ -616,8 +675,32 @@ thead .sort-arrow {
   height: 1.1em;
 }
 
+/* ---- Focus ----
+   One treatment everywhere, instead of a custom ring on the sort controls and
+   the browser default on every link. :where() keeps specificity at zero, so
+   anything more specific still wins. */
+:where(a, button, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--gray-8);
+  outline-offset: 2px;
+  border-radius: var(--radius-2);
+}
+
+/* ---- Reduced motion ----
+   Not "no motion": colour and opacity still carry meaning, and the sort arrow
+   still has to point the right way. Only movement goes. */
 @media (prefers-reduced-motion: reduce) {
   .sort-arrow {
     transition: none;
+  }
+
+  .format-link::after {
+    transform: none;
+    transition: opacity 140ms var(--ease-out);
+  }
+
+  thead button:active,
+  .sort-direction:active,
+  .button-ghost:active {
+    transform: none;
   }
 }
