@@ -14,7 +14,7 @@ export interface Props {
   description: string;
   /** Override the generated social card. Defaults to the card built for this path. */
   image?: string;
-  /** og:type — "website" for the index, "article" for a format page. */
+  /** og:type: "website" for the index, "article" for a format page. */
   type?: "website" | "article";
   /** JSON-LD. One object or several; rendered as a single @graph. */
   schema?: Record<string, unknown> | Record<string, unknown>[];
@@ -37,7 +37,7 @@ const canonicalURL = new URL(Astro.url.pathname, base);
 const socialImage = new URL(image ?? ogImageFor(Astro.url.pathname), base);
 
 // The index sets its own title; every other page gets the site name appended.
-const pageTitle = title === SITE_TITLE ? title : `${title} — ${SITE_TITLE}`;
+const pageTitle = title === SITE_TITLE ? title : `${title} · ${SITE_TITLE}`;
 
 const graph = schema
   ? {
@@ -85,7 +85,7 @@ const graph = schema
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content={String(OG_WIDTH)} />
 <meta property="og:image:height" content={String(OG_HEIGHT)} />
-<meta property="og:image:alt" content={`${title} — ${description}`} />
+<meta property="og:image:alt" content={`${title}: ${description}`} />
 
 <!-- Twitter. These are name=, not property=: the card parser wants meta names. -->
 <meta name="twitter:card" content="summary_large_image" />
@@ -93,7 +93,7 @@ const graph = schema
 <meta name="twitter:title" content={pageTitle} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={socialImage} />
-<meta name="twitter:image:alt" content={`${title} — ${description}`} />
+<meta name="twitter:image:alt" content={`${title}: ${description}`} />
 
 <!-- Structured data -->
 {

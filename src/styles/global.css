@@ -1,18 +1,52 @@
 @import "open-props/open-props.min.css";
 
-/* ---- Tokens ----
-   open-props ships the easings but not the text colours: --text-1 and --text-0
-   live in its normalize layer, which this site does not import. Every
-   `color: var(--text-1)` was therefore invalid and fell back to the browser
-   default — pure #000 on a #f8f9fa page. Defined here against the same grey
-   ramp everything else uses.
+/* Self-hosted, so the page still makes no third-party request on load.
+   A Google Fonts link here would put render-blocking CSS back on the
+   critical path, which is exactly what was taken off it. */
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/inter/latin-700.css";
 
-   The easings are named for the job rather than numbered. Both are stronger
-   than the CSS keywords: plain `ease-out` barely moves in its first frames,
-   which is exactly when a press or a hover is being judged. */
+/* ---- Tokens ----
+   Monochrome. One neutral ramp carries the whole page, so the only colour on
+   it is the compression pills, which is the one place colour is carrying
+   information rather than decorating.
+
+   open-props ships the easings but not --text-1/--text-0; those live in its
+   normalize layer, which this site does not import, so every
+   `color: var(--text-1)` was invalid and fell back to the browser default.
+   They are kept as aliases onto the new palette. */
 :root {
-  --text-1: var(--gray-9);
-  --text-0: var(--gray-8);
+  --paper: #f4f4f5;
+  --card: #ffffff;
+  --rule: #e3e3e5;
+  --wash: #ececee;
+  /* Row hover sits on the white table, so it has to stay unlike the page
+     behind it: using --paper here made a hovered row look like a hole punched
+     through the table. That leaves only the narrow band between paper and
+     white to work in, and this sits near the top of it. The arrow and the
+     underline on the format link carry most of the hover signal anyway. */
+  --row-hover: #f7f7fa;
+
+  --ink: #141416;
+  --ink-soft: #55555a;
+  --ink-faint: #8a8a90;
+  --ink-line: #c9c9ce;
+  --on-ink: #ffffff;
+
+  /* The one exception. Lossy against lossless is the table's most-read
+     distinction, so it keeps a hue; everything else is grey. Muted, because
+     on a neutral page these are the only coloured things on screen. */
+  --pill-lossless: #dcebe2;
+  --pill-lossy: #f6dcdc;
+
+  --text-1: var(--ink);
+  --text-0: var(--ink);
+
+  --font-text: "Inter", system-ui, -apple-system, sans-serif;
+
+  --radius: 16px;
+  --radius-sm: 10px;
 
   /* entering, exiting, and anything that should feel immediate */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -40,7 +74,7 @@ html {
 
 body {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-text);
   font-size: var(--font-size-1);
   line-height: var(--font-lineheight-3);
   color: var(--text-1);
@@ -52,7 +86,7 @@ body {
       clamp(var(--size-5), 3vw, var(--size-9)) + env(safe-area-inset-right, 0px)
     );
 
-  background-color: var(--gray-0);
+  background-color: var(--paper);
 }
 
 h1,
@@ -84,7 +118,7 @@ p {
 }
 
 a {
-  color: var(--gray-10);
+  color: var(--ink);
   text-decoration: underline;
 
   text-underline-offset: var(--size-1);
@@ -92,9 +126,10 @@ a {
 
 .table-wrapper {
   margin-bottom: var(--size-4);
-  border-radius: var(--radius-3);
-  background-color: white;
-  border: 1px solid var(--gray-3);
+  border-radius: var(--radius);
+  background-color: var(--card);
+  border: 1px solid var(--rule);
+  overflow: hidden;
 }
 
 table {
@@ -106,7 +141,8 @@ thead th {
   position: sticky;
   top: 0;
   z-index: 1;
-  background-color: var(--gray-1);
+  background-color: var(--paper);
+  border-bottom: 1px solid var(--rule);
 }
 
 /* Column headings wrap rather than forcing the table wider than the screen. */
@@ -114,6 +150,16 @@ thead th {
   th {
     white-space: normal;
   }
+}
+
+/* The three measured columns are figures, not prose. Inter's tabular numerals
+   line the digits up down the column when the table is sorted by them. */
+td[data-label="Sample frequency"],
+td[data-label="Bit depth"],
+td[data-label="Bit rate"] {
+  font-size: var(--font-size-0);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
 }
 
 /* The prose column is what pushes the table over the available width. */
@@ -128,9 +174,13 @@ td[data-label="Description"] {
 thead button {
   background-color: transparent;
   border: none;
-  color: var(--text-1);
+  color: inherit;
   cursor: pointer;
-  font-weight: var(--font-weight-6);
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  font-weight: var(--font-weight-7);
   white-space: nowrap;
   /* no double-tap-zoom wait, so the sort fires on the first tap */
   touch-action: manipulation;
@@ -152,21 +202,27 @@ thead button:active {
 
 .pill {
   display: inline-block;
-  padding: var(--size-1) var(--size-2);
-  border-radius: var(--radius-3);
-  background-color: var(--green-1);
-  color: var(--text-0);
+  padding: var(--size-1) var(--size-3);
+  border-radius: 99px;
+  background-color: var(--pill-lossless);
+  color: var(--ink);
   font-size: var(--font-size-0);
+  font-weight: var(--font-weight-6);
 }
 
 .pill-danger {
-  background-color: var(--red-1);
+  background-color: var(--pill-lossy);
 }
 
+/* Column headings read as labels, not prose: small, spaced out, upper case.
+   One family on the page, so the distinction is weight and tracking. */
 th {
   text-align: left;
+  font-size: var(--font-size-0);
   font-weight: var(--font-weight-7);
-  color: var(--text-1);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
   white-space: nowrap;
 }
 
@@ -216,7 +272,7 @@ td {
 
 /* Naming the property matters here. With only a duration and a timing
    function this was `transition: all`, so every property that happened to
-   change on a row animated — including the ones the sort reorders. */
+   change on a row animated, including the ones the sort reorders. */
 tbody tr {
   transition: background-color var(--hover) var(--ease-out);
 }
@@ -224,7 +280,7 @@ tbody tr {
 /* touch fakes :hover and leaves it stuck on the tapped row until the next tap */
 @media (hover: hover) and (pointer: fine) {
   tbody tr:hover {
-    background-color: var(--gray-1);
+    background-color: var(--row-hover);
   }
 
   /* The row carries a link to the format's own page, which is easy to miss.
@@ -248,8 +304,8 @@ img[alt="High-Res Audio"] {
 .format-link {
   color: inherit;
   text-decoration: none;
-  font-weight: var(--font-weight-6);
-  border-bottom: 1px solid var(--gray-4);
+  font-weight: var(--font-weight-7);
+  border-bottom: 1px solid var(--ink-line);
   transition: border-color var(--hover) var(--ease-out);
 }
 
@@ -283,7 +339,7 @@ main {
 
 .spec-list {
   margin-block: var(--size-5);
-  border-top: 1px solid var(--gray-3);
+  border-top: 1px solid var(--rule);
 }
 
 .spec-row {
@@ -291,12 +347,21 @@ main {
   grid-template-columns: minmax(10rem, 14rem) 1fr;
   gap: var(--size-3);
   padding-block: var(--size-3);
-  border-bottom: 1px solid var(--gray-3);
+  border-bottom: 1px solid var(--rule);
 }
 
 .spec-row dt {
-  font-weight: var(--font-weight-6);
-  color: var(--gray-7);
+  font-size: var(--font-size-0);
+  font-weight: var(--font-weight-7);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  align-self: center;
+}
+
+/* Figures, set like the measured columns in the table. */
+.spec-value {
+  font-variant-numeric: tabular-nums;
 }
 
 .spec-row dd {
@@ -326,7 +391,7 @@ main {
 
 /* Not high-res: an explicit answer instead of a blank cell. */
 .no-highres {
-  color: var(--gray-5);
+  color: var(--ink-faint);
 }
 
 /* Sorting on a phone, where the column headers are not on screen. */
@@ -338,8 +403,11 @@ main {
 }
 
 .sort-bar label {
-  font-weight: var(--font-weight-6);
-  color: var(--gray-7);
+  font-size: var(--font-size-0);
+  font-weight: var(--font-weight-7);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
 }
 
 .sort-bar select {
@@ -350,9 +418,9 @@ main {
   min-height: 44px;
   padding-block: var(--size-2);
   padding-inline: var(--size-3) var(--size-7);
-  border: 1px solid var(--gray-4);
-  border-radius: var(--radius-2);
-  background-color: white;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background-color: var(--card);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%23868e96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right var(--size-3) center;
@@ -364,7 +432,7 @@ main {
 
 @media (hover: hover) and (pointer: fine) {
   .sort-bar select:hover {
-    border-color: var(--gray-6);
+    border-color: var(--ink-faint);
   }
 }
 
@@ -374,9 +442,10 @@ main {
   inline-size: 44px;
   block-size: 44px;
   padding: 0;
-  border: 1px solid var(--gray-4);
-  border-radius: var(--radius-2);
-  background-color: white;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background-color: var(--card);
+  font-family: inherit;
   font-size: var(--font-size-2);
   line-height: 1;
   color: inherit;
@@ -389,12 +458,12 @@ main {
 
 @media (hover: hover) and (pointer: fine) {
   .sort-direction:hover {
-    border-color: var(--gray-6);
+    border-color: var(--ink-faint);
   }
 }
 
 .sort-direction:active {
-  background-color: var(--gray-2);
+  background-color: var(--wash);
   transform: scale(0.97);
 }
 
@@ -426,9 +495,9 @@ main {
   }
 
   tbody tr {
-    background-color: white;
-    border: 1px solid var(--gray-3);
-    border-radius: var(--radius-3);
+    background-color: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
     padding: var(--size-4);
     margin-bottom: var(--size-3);
   }
@@ -439,14 +508,17 @@ main {
     gap: var(--size-2);
     align-items: start;
     padding: var(--size-2) 0;
-    border-bottom: 1px solid var(--gray-2);
+    border-bottom: 1px solid var(--rule);
   }
 
+  /* Same label treatment the column headings get on the wide layout. */
   td::before {
     content: attr(data-label);
-    font-weight: var(--font-weight-6);
+    font-weight: var(--font-weight-7);
     font-size: var(--font-size-0);
-    color: var(--gray-7);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
   }
 
   td:last-child {
@@ -486,10 +558,10 @@ main {
     width: auto;
     min-width: 0;
     max-width: none;
-    color: var(--gray-7);
+    color: var(--ink-soft);
     padding-bottom: var(--size-3);
     margin-bottom: var(--size-2);
-    border-bottom: 1px solid var(--gray-2);
+    border-bottom: 1px solid var(--rule);
   }
 
   /* The fluid width is for a table column; a card row sets its own. */
@@ -503,7 +575,7 @@ footer {
   text-align: center;
   padding-top: var(--size-8);
   padding-bottom: var(--size-5);
-  color: var(--gray-7);
+  color: var(--ink-faint);
   font-size: var(--font-size-0);
 }
 
@@ -527,7 +599,7 @@ a.service-link:focus-visible span {
 }
 
 .no-streaming {
-  color: var(--gray-6);
+  color: var(--ink-faint);
 }
 
 /* Small outlined button, transparent until hovered. */
@@ -536,10 +608,10 @@ a.service-link:focus-visible span {
   align-items: center;
   gap: var(--size-2);
   padding: var(--size-2) var(--size-3);
-  border: 1px solid var(--gray-4);
-  border-radius: var(--radius-2);
-  background-color: transparent;
-  color: var(--gray-8);
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background-color: var(--ink);
+  color: var(--on-ink);
   font-size: var(--font-size-0);
   font-weight: var(--font-weight-6);
   text-decoration: none;
@@ -552,16 +624,12 @@ a.service-link:focus-visible span {
 }
 
 .button-ghost:focus-visible {
-  background-color: var(--gray-1);
-  border-color: var(--gray-6);
-  color: var(--gray-9);
+  background-color: var(--ink-soft);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .button-ghost:hover {
-    background-color: var(--gray-1);
-    border-color: var(--gray-6);
-    color: var(--gray-9);
+    background-color: var(--ink-soft);
   }
 }
 
@@ -572,9 +640,9 @@ a.service-link:focus-visible span {
 /* Single format page: lift the content off the grey page background, matching
    the table card on the home page. */
 main article {
-  background-color: white;
-  border: 1px solid var(--gray-3);
-  border-radius: var(--radius-3);
+  background-color: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
   padding: clamp(var(--size-4), 4vw, var(--size-7));
 }
 
@@ -599,10 +667,42 @@ main article > :last-child {
   margin-bottom: var(--size-3);
 }
 
+/* ---- Home page intro ----
+   Sits between the brand header and the table: what the site is and why it
+   exists, before the data it exists for. */
+.intro {
+  max-width: 62ch;
+  margin-bottom: var(--size-7);
+}
+
+/* One step above body size, so it reads as the page talking before the data
+   starts, without needing a heading of its own. */
+.intro p {
+  margin-block: 0;
+  font-size: var(--font-size-2);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+/* Emphasis steps up in weight rather than slanting: at this size an italic
+   inside a short paragraph reads as a wobble, not as stress. */
+.intro em {
+  font-style: normal;
+  font-weight: var(--font-weight-6);
+  color: var(--ink);
+}
+
+.intro strong {
+  font-weight: var(--font-weight-7);
+  color: var(--ink);
+}
+
 /* ---- Site header ---- */
 .site-header {
   margin-bottom: var(--size-6);
 }
+
 
 .site-brand {
   display: inline-block;
@@ -612,11 +712,11 @@ main article > :last-child {
 
 .site-title {
   margin: 0;
-  font-size: var(--font-size-3);
+  font-size: var(--font-size-4);
   font-weight: var(--font-weight-7);
   line-height: 1.1;
-  letter-spacing: -0.01em;
-  color: var(--gray-9);
+  letter-spacing: -0.03em;
+  color: var(--ink);
 }
 
 .site-brand:focus-visible .site-title {
@@ -680,9 +780,9 @@ thead .sort-arrow {
    the browser default on every link. :where() keeps specificity at zero, so
    anything more specific still wins. */
 :where(a, button, select, [tabindex]):focus-visible {
-  outline: 2px solid var(--gray-8);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
-  border-radius: var(--radius-2);
+  border-radius: var(--radius-sm);
 }
 
 /* ---- Reduced motion ----

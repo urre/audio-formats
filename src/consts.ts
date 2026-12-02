@@ -6,7 +6,7 @@ export const SITE_DESCRIPTION = "From lossy to lossless";
 
 /** Longer form, used for structured data and the social card on the home page. */
 export const SITE_TAGLINE =
-  "A reference table of digital audio formats — FLAC, MP3, DSD, MQA and more — compared on sample frequency, bit depth, bit rate, compression and streaming availability.";
+  "A reference table of digital audio formats (FLAC, MP3, DSD, MQA and more) compared on sample frequency, bit depth, bit rate, compression and streaming availability.";
 
 export const SITE_URL = "https://audio-and-formats.vercel.app";
 export const SITE_LOCALE = "en";

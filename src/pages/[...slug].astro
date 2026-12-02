@@ -115,8 +115,17 @@ const schema = [
                       );
                     })}
                   </div>
+                ) : label === "Compression" ? (
+                  <span
+                    class:list={[
+                      "pill",
+                      { "pill-danger": value.toLowerCase() === "lossy" }
+                    ]}
+                  >
+                    {value}
+                  </span>
                 ) : (
-                  value
+                  <span class="spec-value">{value}</span>
                 )
               }
             </dd>

@@ -4,7 +4,7 @@ import { SITE_TITLE, SITE_TAGLINE, SITE_URL, AUTHOR } from "../consts";
 import { serviceLabel } from "../services";
 
 /**
- * /llms.txt — the generative-engine counterpart to robots.txt + sitemap.xml.
+ * /llms.txt: the generative-engine counterpart to robots.txt + sitemap.xml.
  * Answer engines that read a page's rendered HTML have to reconstruct the
  * comparison table from markup; this hands them the same facts as plain text,
  * generated from the collection so it cannot drift from the site.
