@@ -43,6 +43,12 @@
   --text-1: var(--ink);
   --text-0: var(--ink);
 
+  /* The logos and service icons are light-on-transparent artwork, so the light
+     theme inverts them to read as black. Dark mode wants them as drawn, so the
+     inversion is a token rather than a hard-coded filter. The Hi-Res badge is
+     licensed artwork and opts out of this in both schemes. */
+  --art-invert: invert(1);
+
   --font-text: "Inter", system-ui, -apple-system, sans-serif;
 
   --radius: 16px;
@@ -56,6 +62,39 @@
   --hover: 150ms;
 }
 
+/* ---- Dark ----
+   Follows the system, with no toggle: the site is one table and a handful of
+   pages, and a switch would be another control to explain and another piece of
+   state to keep.
+
+   Not an inversion of the light ramp. The page goes darkest and the table sits
+   above it, because on a dark screen the raised surface is the lighter one, and
+   text drops to an off-white: pure white on near-black haloes at this size. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f0f11;
+    --card: #17171a;
+    --rule: #2a2a2f;
+    --wash: #232328;
+    /* Mirrors the light rule: the hover tint moves away from the page colour,
+       which here means lifting off the card rather than sinking towards it. */
+    --row-hover: #1e1e22;
+
+    --ink: #f2f2f4;
+    --ink-soft: #a8a8b0;
+    --ink-faint: #85858d;
+    --ink-line: #3a3a42;
+    --on-ink: #141416;
+
+    /* Same job as in the light theme, rebuilt rather than dimmed: a tinted
+       fill dark enough to carry the off-white text at 10:1 and up. */
+    --pill-lossless: #1e3b2c;
+    --pill-lossy: #4a2227;
+
+    --art-invert: none;
+  }
+}
+
 /* CSS Reset & Baseline */
 *,
 *::before,
@@ -64,7 +103,9 @@
 }
 
 html {
-  /* color-scheme: light dark; */
+  /* Native controls follow too: without this the sort select keeps a light
+     popup and the scrollbars stay light on a dark page. */
+  color-scheme: light dark;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
   font-feature-settings: normal;
@@ -233,16 +274,20 @@ th {
   height: clamp(2rem, 7vw, 2.75rem);
   object-fit: contain;
   object-position: left center;
-  filter: invert(1);
+  filter: var(--art-invert);
 }
 
 [aria-label="High-res"] img {
-  /* width + aspect-ratio, not max-width + auto: the box is known before the
+  /* Smaller than the logo box above it on purpose. The badge is a solid block
+     of colour on an otherwise grey page, so at the logos' size it pulled the
+     eye down the column and read as the loudest thing in the row.
+
+     width + aspect-ratio, not max-width + auto: the box is known before the
      SVG arrives, so the row doesn't grow when it does */
-  width: clamp(var(--size-6), 12vw, var(--size-8));
+  width: clamp(var(--size-5), 8vw, var(--size-7));
   aspect-ratio: 206.25 / 208.46;
   height: auto;
-  filter: invert(1);
+  filter: var(--art-invert);
 }
 
 [aria-label="Streaming services"] {
@@ -261,7 +306,7 @@ th {
     width: var(--size-6);
     height: var(--size-6);
     object-fit: contain;
-    filter: invert(1);
+    filter: var(--art-invert);
   }
 }
 
@@ -663,7 +708,7 @@ main article > :last-child {
   max-width: 18rem;
   object-fit: contain;
   object-position: left center;
-  filter: invert(1);
+  filter: var(--art-invert);
   margin-bottom: var(--size-3);
 }
 
@@ -742,7 +787,7 @@ main article > :last-child {
   width: var(--size-6);
   height: var(--size-6);
   object-fit: contain;
-  filter: invert(1);
+  filter: var(--art-invert);
 }
 
 /* High-Res badge in the spec list. Keeps its own colours, like the table. */

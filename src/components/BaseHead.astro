@@ -53,8 +53,11 @@ const graph = schema
   name="viewport"
   content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
 />
-<meta name="color-scheme" content="light" />
-<meta name="theme-color" content="#f8f9fa" />
+<meta name="color-scheme" content="light dark" />
+<!-- Matches --paper in each scheme, so the browser chrome on a phone meets the
+     page instead of ending at a seam. -->
+<meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f0f11" media="(prefers-color-scheme: dark)" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta name="generator" content={Astro.generator} />
 
