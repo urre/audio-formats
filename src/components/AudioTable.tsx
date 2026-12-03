@@ -54,6 +54,56 @@ const SortArrow: React.FC<{ order: SortOrder }> = ({ order }) => (
   </svg>
 );
 
+/** Everything a row can be matched on, flattened into one string.
+ *  The description is in here deliberately: it is where the detail that is not
+ *  in any column lives, so "Super Audio CD" finds DSD and "Blu-ray" finds
+ *  Dolby Atmos. */
+const searchText = (data: AudioFormatData): string =>
+  [
+    data.title,
+    data.description,
+    data.compression,
+    data.sampleFrequency,
+    data.bitDepth,
+    data.bitRate,
+    // Typed either way, and neither spelling is in the data itself.
+    data.highres ? "high-res hi-res" : "",
+    ...(data.fileFormats ?? []),
+    ...(data.streaming ?? []).map(serviceLabel)
+  ]
+    .join(" ")
+    .toLowerCase();
+
+const SearchIcon = () => (
+  <svg
+    className="filter-icon"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <circle cx="7" cy="7" r="4.5" />
+    <path d="m10.5 10.5 3 3" />
+  </svg>
+);
+
+const ClearIcon = () => (
+  <svg
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="m4.5 4.5 7 7M11.5 4.5l-7 7" />
+  </svg>
+);
+
 const SORT_FIELDS: { field: SortField; label: string }[] = [
   { field: "title", label: "Name" },
   { field: "sampleFrequency", label: "Sample frequency" },
@@ -117,6 +167,7 @@ const SortButton: React.FC<{
 const AudioTable: React.FC<AudioTableProps> = ({ posts = [] }) => {
   const [sortField, setSortField] = useState<SortField>("title");
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
+  const [query, setQuery] = useState("");
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -170,200 +221,258 @@ const AudioTable: React.FC<AudioTableProps> = ({ posts = [] }) => {
     });
   }, [posts, sortField, sortOrder]);
 
-  const getCompressionStyle = (compression: string) => {
-    // Styles removed
-    return "";
-  };
+  /* Built once per data set rather than per keystroke. Thirteen rows would
+     not notice either way, but this keeps the work off the typing path. */
+  const haystacks = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const post of posts) map.set(post.id, searchText(post.data));
+    return map;
+  }, [posts]);
+
+  const needle = query.trim().toLowerCase();
+
+  const visiblePosts = useMemo(() => {
+    if (!needle) return sortedPosts;
+    return sortedPosts.filter((post) => haystacks.get(post.id)?.includes(needle));
+  }, [sortedPosts, haystacks, needle]);
 
   return (
-    <div className="table-wrapper">
-      <div className="sort-bar">
-        <label htmlFor="sort-field">Sort by</label>
-        <select
-          id="sort-field"
-          value={sortField}
-          onChange={(event) => setSortField(event.target.value as SortField)}
-        >
-          {SORT_FIELDS.map(({ field, label }) => (
-            <option key={field} value={field}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          className="sort-direction"
-          onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
-          aria-label={
-            sortOrder === "asc" ? "Sorted ascending" : "Sorted descending"
-          }
-        >
-          <SortArrow order={sortOrder} />
-        </button>
+    <>
+      <div className="table-controls">
+        <div className="table-filter">
+          <div className="filter-field">
+            <label className="visually-hidden" htmlFor="format-filter">
+              Filter formats
+            </label>
+            <SearchIcon />
+            <input
+              id="format-filter"
+              className="filter-input"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setQuery("");
+              }}
+              placeholder="Filter by name, service or spec"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            {query && (
+              <button
+                type="button"
+                className="filter-clear"
+                onClick={() => setQuery("")}
+                aria-label="Clear filter"
+              >
+                <ClearIcon />
+              </button>
+            )}
+          </div>
+
+          {/* Polite rather than assertive: the count is worth hearing after
+              typing stops, not interrupting every keystroke. */}
+          <span className="filter-count" role="status" aria-live="polite">
+            {needle ? `${visiblePosts.length} of ${posts.length}` : ""}
+          </span>
+        </div>
+
+        <div className="sort-bar">
+          <label htmlFor="sort-field">Sort by</label>
+          <select
+            id="sort-field"
+            value={sortField}
+            onChange={(event) => setSortField(event.target.value as SortField)}
+          >
+            {SORT_FIELDS.map(({ field, label }) => (
+              <option key={field} value={field}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="sort-direction"
+            onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
+            aria-label={
+              sortOrder === "asc" ? "Sorted ascending" : "Sorted descending"
+            }
+          >
+            <SortArrow order={sortOrder} />
+          </button>
+        </div>
       </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th aria-label="Logo">Logo</th>
-            <th>
-              <SortButton
-                field="title"
-                sortField={sortField}
-                sortOrder={sortOrder}
-                onSort={handleSort}
-              >
-                Name
-              </SortButton>
-            </th>
-            <th>Description</th>
-            <th>High-res</th>
-            <th>
-              <SortButton
-                field="sampleFrequency"
-                sortField={sortField}
-                sortOrder={sortOrder}
-                onSort={handleSort}
-              >
-                Sample frequency
-              </SortButton>
-            </th>
-            <th>
-              <SortButton
-                field="bitDepth"
-                sortField={sortField}
-                sortOrder={sortOrder}
-                onSort={handleSort}
-              >
-                Bit depth
-              </SortButton>
-            </th>
-            <th>
-              <SortButton
-                field="bitRate"
-                sortField={sortField}
-                sortOrder={sortOrder}
-                onSort={handleSort}
-              >
-                Bit rate
-              </SortButton>
-            </th>
-            <th>
-              <SortButton
-                field="compression"
-                sortField={sortField}
-                sortOrder={sortOrder}
-                onSort={handleSort}
-              >
-                Compression
-              </SortButton>
-            </th>
-            <th scope="col" aria-label="Streaming services">
-              Streaming
-            </th>
-          </tr>
-        </thead>
+      <div className="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th aria-label="Logo">Logo</th>
+              <th>
+                <SortButton
+                  field="title"
+                  sortField={sortField}
+                  sortOrder={sortOrder}
+                  onSort={handleSort}
+                >
+                  Name
+                </SortButton>
+              </th>
+              <th>Description</th>
+              <th>High-res</th>
+              <th>
+                <SortButton
+                  field="sampleFrequency"
+                  sortField={sortField}
+                  sortOrder={sortOrder}
+                  onSort={handleSort}
+                >
+                  Sample frequency
+                </SortButton>
+              </th>
+              <th>
+                <SortButton
+                  field="bitDepth"
+                  sortField={sortField}
+                  sortOrder={sortOrder}
+                  onSort={handleSort}
+                >
+                  Bit depth
+                </SortButton>
+              </th>
+              <th>
+                <SortButton
+                  field="bitRate"
+                  sortField={sortField}
+                  sortOrder={sortOrder}
+                  onSort={handleSort}
+                >
+                  Bit rate
+                </SortButton>
+              </th>
+              <th>
+                <SortButton
+                  field="compression"
+                  sortField={sortField}
+                  sortOrder={sortOrder}
+                  onSort={handleSort}
+                >
+                  Compression
+                </SortButton>
+              </th>
+              <th scope="col" aria-label="Streaming services">
+                Streaming
+              </th>
+            </tr>
+          </thead>
 
-        <tbody>
-          {sortedPosts.map((post, index) => (
-            <tr key={post.data.title}>
-              <td data-label="Logo" aria-label="Logo">
-                <img
-                  src={post.data.logo || "/placeholder.svg"}
-                  alt={`${post.data.title} logo`}
-                  title={`${post.data.title} logo`}
-                  width={68}
-                  height={44}
-                  decoding="async"
-                  loading={index < 6 ? "eager" : "lazy"}
-                />
-              </td>
-              <td data-label="Name">
-                <a className="format-link" href={`/${post.id}/`}>
-                  {post.data.title}
-                </a>
-              </td>
-              <td data-label="Description">{post.data.description}</td>
-              <td data-label="High-res" aria-label="High-res">
-                {post.data.highres ? (
+          <tbody>
+            {visiblePosts.map((post, index) => (
+              <tr key={post.data.title}>
+                <td data-label="Logo" aria-label="Logo">
                   <img
-                    src="/icons/technologies/highres.svg"
-                    alt="High-Res Audio"
-                    title="High-Res Audio"
-                    width={206}
-                    height={208}
+                    src={post.data.logo || "/placeholder.svg"}
+                    alt={`${post.data.title} logo`}
+                    title={`${post.data.title} logo`}
+                    width={68}
+                    height={44}
                     decoding="async"
                     loading={index < 6 ? "eager" : "lazy"}
                   />
-                ) : (
-                  <NotHighRes />
-                )}
-              </td>
-              <td data-label="Sample frequency">{post.data.sampleFrequency}</td>
-              <td data-label="Bit depth">{post.data.bitDepth}</td>
-              <td data-label="Bit rate">{post.data.bitRate}</td>
-              <td data-label="Compression">
-                <span>
-                  <span
-                    className={`pill ${
-                      post.data.compression.toLowerCase() === "lossy"
-                        ? "pill-danger"
-                        : ""
-                    }`}
-                  >
-                    {post.data.compression}
+                </td>
+                <td data-label="Name">
+                  <a className="format-link" href={`/${post.id}/`}>
+                    {post.data.title}
+                  </a>
+                </td>
+                <td data-label="Description">{post.data.description}</td>
+                <td data-label="High-res" aria-label="High-res">
+                  {post.data.highres ? (
+                    <img
+                      src="/icons/technologies/highres.svg"
+                      alt="High-Res Audio"
+                      title="High-Res Audio"
+                      width={206}
+                      height={208}
+                      decoding="async"
+                      loading={index < 6 ? "eager" : "lazy"}
+                    />
+                  ) : (
+                    <NotHighRes />
+                  )}
+                </td>
+                <td data-label="Sample frequency">{post.data.sampleFrequency}</td>
+                <td data-label="Bit depth">{post.data.bitDepth}</td>
+                <td data-label="Bit rate">{post.data.bitRate}</td>
+                <td data-label="Compression">
+                  <span>
+                    <span
+                      className={`pill ${
+                        post.data.compression.toLowerCase() === "lossy"
+                          ? "pill-danger"
+                          : ""
+                      }`}
+                    >
+                      {post.data.compression}
+                    </span>
                   </span>
-                </span>
-              </td>
-              <td data-label="Streaming" aria-label="Streaming services">
-                {post.data.streaming && post.data.streaming.length > 0 ? (
-                  <div>
-                    {post.data.streaming.map((stream) => {
-                      const href = serviceUrl(stream);
-                      const icon = (
-                        <>
-                          <img
-                            src={serviceIcon(stream)}
-                            alt=""
-                            width={28}
-                            height={28}
-                            decoding="async"
-                            loading={index < 6 ? "eager" : "lazy"}
-                          />
-                          <span>{serviceLabel(stream)}</span>
-                        </>
-                      );
+                </td>
+                <td data-label="Streaming" aria-label="Streaming services">
+                  {post.data.streaming && post.data.streaming.length > 0 ? (
+                    <div>
+                      {post.data.streaming.map((stream) => {
+                        const href = serviceUrl(stream);
+                        const icon = (
+                          <>
+                            <img
+                              src={serviceIcon(stream)}
+                              alt=""
+                              width={28}
+                              height={28}
+                              decoding="async"
+                              loading={index < 6 ? "eager" : "lazy"}
+                            />
+                            <span>{serviceLabel(stream)}</span>
+                          </>
+                        );
 
-                      return (
-                        <div key={stream}>
-                          {href ? (
-                            <a
-                              className="service-link"
-                              href={href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title={`${post.data.title} on ${serviceLabel(
-                                stream
-                              )}`}
-                            >
-                              {icon}
-                            </a>
-                          ) : (
-                            <span className="service-link">{icon}</span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <span className="no-streaming">Not streamed</span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+                        return (
+                          <div key={stream}>
+                            {href ? (
+                              <a
+                                className="service-link"
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title={`${post.data.title} on ${serviceLabel(
+                                  stream
+                                )}`}
+                              >
+                                {icon}
+                              </a>
+                            ) : (
+                              <span className="service-link">{icon}</span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <span className="no-streaming">Not streamed</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+
+            {visiblePosts.length === 0 && (
+              <tr className="table-empty">
+                <td colSpan={9}>No format matches {`“${query.trim()}”`}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 };
 

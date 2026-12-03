@@ -460,12 +460,129 @@ main {
   color: var(--ink-faint);
 }
 
+/* ---- Table controls ----
+   Above the card rather than inside it, so the row reads as something you
+   operate on the table rather than part of its contents. On a wide window it
+   holds only the filter; the sort bar joins it once the column headers go. */
+.table-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-3);
+  margin-bottom: var(--size-4);
+}
+
+.table-filter {
+  display: flex;
+  align-items: center;
+  gap: var(--size-3);
+}
+
+.filter-field {
+  position: relative;
+  flex: 1 1 auto;
+  /* Wide enough for a format name and then some. Any wider and it starts to
+     look like the page's main event, which is the table. */
+  max-width: 24rem;
+}
+
+.filter-input {
+  width: 100%;
+  min-height: 44px;
+  /* Room for the magnifier on one side and the clear button on the other. */
+  padding-block: var(--size-2);
+  padding-inline: 2.6rem 2.75rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background-color: var(--card);
+  font: inherit;
+  color: inherit;
+  transition: border-color var(--press) var(--ease-out);
+}
+
+/* The platform's own clear control, dropped in favour of one that can be
+   styled and that looks the same in both schemes and every browser. */
+.filter-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.filter-input::placeholder {
+  color: var(--ink-faint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filter-input:hover {
+    border-color: var(--ink-faint);
+  }
+}
+
+.filter-icon {
+  position: absolute;
+  left: var(--size-3);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+.filter-clear {
+  position: absolute;
+  right: var(--size-2);
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background-color: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+  /* The centring translate has to be repeated in the press state, or the
+     button jumps half its height on touch-down. */
+  transform: translateY(-50%);
+  transition: color var(--press) var(--ease-out),
+    background-color var(--press) var(--ease-out),
+    transform var(--press) var(--ease-out);
+}
+
+.filter-clear svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filter-clear:hover {
+    background-color: var(--wash);
+    color: var(--ink);
+  }
+}
+
+.filter-clear:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+.filter-count {
+  flex: none;
+  font-size: var(--font-size-0);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-faint);
+}
+
+/* Filtered everything out: an answer rather than an empty table. */
+.table-empty td {
+  padding-block: var(--size-7);
+  text-align: center;
+  color: var(--ink-soft);
+}
+
 /* Sorting on a phone, where the column headers are not on screen. */
 .sort-bar {
   display: none;
   align-items: center;
   gap: var(--size-2);
-  margin-bottom: var(--size-3);
 }
 
 .sort-bar label {
@@ -590,6 +707,16 @@ main {
   td:last-child {
     border-bottom: 0;
     padding-bottom: 0;
+  }
+
+  /* The empty-state row has no label of its own and is not a format card. */
+  .table-empty td {
+    display: block;
+    border-bottom: 0;
+  }
+
+  .table-empty td::before {
+    content: none;
   }
 
   /* Logo, name and description read as the card's header, unlabelled. */
@@ -737,7 +864,6 @@ main article > :last-child {
    Sits between the brand header and the table: what the site is and why it
    exists, before the data it exists for. */
 .intro {
-  max-width: 62ch;
   margin-bottom: var(--size-7);
 }
 
@@ -898,7 +1024,7 @@ thead .sort-arrow {
    One treatment everywhere, instead of a custom ring on the sort controls and
    the browser default on every link. :where() keeps specificity at zero, so
    anything more specific still wins. */
-:where(a, button, select, [tabindex]):focus-visible {
+:where(a, button, select, input, [tabindex]):focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
