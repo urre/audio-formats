@@ -30,7 +30,11 @@
 
   --ink: #141416;
   --ink-soft: #55555a;
-  --ink-faint: #8a8a90;
+  /* The faintest tone still has to be readable: it carries "Not streamed" on
+     the white table and the byline on the grey page. The old #8a8a90 managed
+     3.4:1 and 3.1:1 on those two. This clears 4.5:1 on both, and the step down
+     from near-black body text is still wide enough to read as secondary. */
+  --ink-faint: #6e6e77;
   --ink-line: #c9c9ce;
   --on-ink: #ffffff;
 
