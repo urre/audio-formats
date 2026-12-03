@@ -1,0 +1,78 @@
+---
+/** Light and dark switcher.
+ *
+ *  Nothing is stored until the button is pressed, so by default the page
+ *  follows the system and keeps following it, including a change made while
+ *  the page is open. A press writes a choice that overrides the system from
+ *  then on. There is no third "back to system" state: it would be a mode most
+ *  people never touch, on a site that is one table and a handful of pages.
+ *
+ *  Which icon shows is decided in CSS from the scheme in use, so the button is
+ *  already correct before this script runs and does not flicker on load.
+ */
+---
+
+<!-- Without the script the button cannot do anything, and a dead control is
+     worse than no control. The page still follows the system. -->
+<noscript><style>.theme-toggle { display: none; }</style></noscript>
+
+<button class="theme-toggle" type="button">
+  <svg
+    class="icon-moon"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>
+  </svg>
+
+  <svg
+    class="icon-sun"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path
+      d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+    ></path>
+  </svg>
+
+  <span class="visually-hidden icon-moon">Switch to dark</span>
+  <span class="visually-hidden icon-sun">Switch to light</span>
+</button>
+
+<script>
+  const root = document.documentElement;
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+  document.querySelector(".theme-toggle")?.addEventListener("click", () => {
+    const dark = root.dataset.theme
+      ? root.dataset.theme === "dark"
+      : prefersDark.matches;
+    const next = dark ? "light" : "dark";
+
+    root.dataset.theme = next;
+
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      // Private windows and blocked site data. The choice still applies to
+      // this page, it just will not outlive it.
+    }
+
+    // The browser chrome on a phone reads this, and would otherwise stay on
+    // whichever scheme the system picked.
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+      meta.setAttribute("content", next === "dark" ? "#0f0f11" : "#f4f4f5");
+    }
+  });
+</script>

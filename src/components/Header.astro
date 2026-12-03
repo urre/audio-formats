@@ -1,5 +1,6 @@
 ---
 import { SITE_TITLE } from "../consts";
+import ThemeToggle from "./ThemeToggle.astro";
 
 interface Props {
   /** True on the home page, where the site name is the page's own h1.
@@ -15,4 +16,5 @@ const Title = heading ? "h1" : "span";
   <a class="site-brand" href="/">
     <Title class="site-title">{SITE_TITLE}</Title>
   </a>
+  <ThemeToggle />
 </header>

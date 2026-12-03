@@ -54,6 +54,19 @@ const graph = schema
   content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
 />
 <meta name="color-scheme" content="light dark" />
+<script is:inline>
+  // Before the first paint, so a stored choice is in place for the opening
+  // frame instead of the page flashing the system scheme and then correcting
+  // itself. Everything else about the switcher can wait for the body.
+  try {
+    const stored = localStorage.getItem("theme");
+    if (stored === "light" || stored === "dark") {
+      document.documentElement.dataset.theme = stored;
+    }
+  } catch {
+    // No stored choice reachable, so the system scheme stands.
+  }
+</script>
 <!-- Matches --paper in each scheme, so the browser chrome on a phone meets the
      page instead of ending at a seam. -->
 <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)" />

@@ -12,46 +12,58 @@
    it is the compression pills, which is the one place colour is carrying
    information rather than decorating.
 
+   Every colour is written once, as light-dark(light, dark), and resolves
+   against whichever scheme is in use. That is what keeps the switcher cheap:
+   it sets `color-scheme` and the entire palette follows, native form controls
+   and scrollbars included, with no second copy of the ramp to keep in step.
+
+   The dark side is not an inversion of the light one. The page goes darkest
+   and the table sits above it, because on a dark screen the raised surface is
+   the lighter one, and text drops to an off-white: pure white on near-black
+   haloes at this size.
+
    open-props ships the easings but not --text-1/--text-0; those live in its
    normalize layer, which this site does not import, so every
    `color: var(--text-1)` was invalid and fell back to the browser default.
    They are kept as aliases onto the new palette. */
 :root {
-  --paper: #f4f4f5;
-  --card: #ffffff;
-  --rule: #e3e3e5;
-  --wash: #ececee;
-  /* Row hover sits on the white table, so it has to stay unlike the page
-     behind it: using --paper here made a hovered row look like a hole punched
-     through the table. That leaves only the narrow band between paper and
-     white to work in, and this sits near the top of it. The arrow and the
-     underline on the format link carry most of the hover signal anyway. */
-  --row-hover: #f7f7fa;
+  /* Left at both values this follows the system, which is what a visitor who
+     has never touched the switcher gets, and what one with JavaScript off
+     gets. The switcher narrows it to a single value. */
+  color-scheme: light dark;
 
-  --ink: #141416;
-  --ink-soft: #55555a;
+  --paper: light-dark(#f4f4f5, #0f0f11);
+  --card: light-dark(#ffffff, #17171a);
+  --rule: light-dark(#e3e3e5, #2a2a2f);
+  --wash: light-dark(#ececee, #232328);
+  /* Row hover sits on the table, so it has to stay unlike the page behind it:
+     matching --paper made a hovered row look like a hole punched through the
+     table. In light that leaves only the narrow band between paper and white
+     to work in, and this sits near the top of it; in dark the same rule points
+     the other way, lifting off the card rather than sinking toward the page.
+     The arrow and the underline on the format link carry most of the hover
+     signal anyway. */
+  --row-hover: light-dark(#f7f7fa, #1e1e22);
+
+  --ink: light-dark(#141416, #f2f2f4);
+  --ink-soft: light-dark(#55555a, #a8a8b0);
   /* The faintest tone still has to be readable: it carries "Not streamed" on
-     the white table and the byline on the grey page. The old #8a8a90 managed
-     3.4:1 and 3.1:1 on those two. This clears 4.5:1 on both, and the step down
-     from near-black body text is still wide enough to read as secondary. */
-  --ink-faint: #6e6e77;
-  --ink-line: #c9c9ce;
-  --on-ink: #ffffff;
+     the table and the byline on the page. Both sides clear 4.5:1 on the two
+     surfaces they land on, and the step down from body text is still wide
+     enough to read as secondary. */
+  --ink-faint: light-dark(#6e6e77, #85858d);
+  --ink-line: light-dark(#c9c9ce, #3a3a42);
+  --on-ink: light-dark(#ffffff, #141416);
 
   /* The one exception. Lossy against lossless is the table's most-read
-     distinction, so it keeps a hue; everything else is grey. Muted, because
-     on a neutral page these are the only coloured things on screen. */
-  --pill-lossless: #dcebe2;
-  --pill-lossy: #f6dcdc;
+     distinction, so it keeps a hue; everything else is grey. Muted on light,
+     because there they are the only coloured things on screen; rebuilt rather
+     than dimmed on dark, as fills deep enough to carry the text at 10:1. */
+  --pill-lossless: light-dark(#dcebe2, #1e3b2c);
+  --pill-lossy: light-dark(#f6dcdc, #4a2227);
 
   --text-1: var(--ink);
   --text-0: var(--ink);
-
-  /* The logos and service icons are light-on-transparent artwork, so the light
-     theme inverts them to read as black. Dark mode wants them as drawn, so the
-     inversion is a token rather than a hard-coded filter. The Hi-Res badge is
-     licensed artwork and opts out of this in both schemes. */
-  --art-invert: invert(1);
 
   --font-text: "Inter", system-ui, -apple-system, sans-serif;
 
@@ -66,37 +78,45 @@
   --hover: 150ms;
 }
 
-/* ---- Dark ----
-   Follows the system, with no toggle: the site is one table and a handful of
-   pages, and a switch would be another control to explain and another piece of
-   state to keep.
+/* ---- Colour scheme ----
+   A stored choice lands on the root element before the first paint, and all it
+   has to do is narrow color-scheme. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
 
-   Not an inversion of the light ramp. The page goes darkest and the table sits
-   above it, because on a dark screen the raised surface is the lighter one, and
-   text drops to an off-white: pure white on near-black haloes at this size. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* The two things that cannot ride on color-scheme, because neither is a
+   colour: whether the artwork is inverted, and which of the switcher's two
+   icons is showing.
+
+   The logos and service icons are light-on-transparent, so the light scheme
+   inverts them to read as black and the dark scheme takes them as drawn. The
+   Hi-Res badge is licensed artwork and opts out of this in both.
+
+   This is the one piece of the palette written twice, once for the system and
+   once for an explicit choice. */
+:root {
+  --art-invert: invert(1);
+  --icon-sun: none;
+  --icon-moon: block;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0f0f11;
-    --card: #17171a;
-    --rule: #2a2a2f;
-    --wash: #232328;
-    /* Mirrors the light rule: the hover tint moves away from the page colour,
-       which here means lifting off the card rather than sinking towards it. */
-    --row-hover: #1e1e22;
-
-    --ink: #f2f2f4;
-    --ink-soft: #a8a8b0;
-    --ink-faint: #85858d;
-    --ink-line: #3a3a42;
-    --on-ink: #141416;
-
-    /* Same job as in the light theme, rebuilt rather than dimmed: a tinted
-       fill dark enough to carry the off-white text at 10:1 and up. */
-    --pill-lossless: #1e3b2c;
-    --pill-lossy: #4a2227;
-
+  :root:not([data-theme="light"]) {
     --art-invert: none;
+    --icon-sun: block;
+    --icon-moon: none;
   }
+}
+
+:root[data-theme="dark"] {
+  --art-invert: none;
+  --icon-sun: block;
+  --icon-moon: none;
 }
 
 /* CSS Reset & Baseline */
@@ -107,9 +127,6 @@
 }
 
 html {
-  /* Native controls follow too: without this the sort select keeps a light
-     popup and the scrollbars stay light on a dark page. */
-  color-scheme: light dark;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
   font-feature-settings: normal;
@@ -749,7 +766,60 @@ main article > :last-child {
 
 /* ---- Site header ---- */
 .site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-3);
   margin-bottom: var(--size-6);
+}
+
+/* ---- Colour scheme switcher ----
+   Quiet enough to stay out of the way of the one thing the page is for, but
+   still a 40px target, which is about the floor for a thumb. */
+.theme-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 99px;
+  background-color: var(--card);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition:
+    border-color var(--press) var(--ease-out),
+    color var(--press) var(--ease-out),
+    transform var(--press) var(--ease-out);
+}
+
+.theme-toggle:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle:hover {
+    border-color: var(--ink-faint);
+    color: var(--ink);
+  }
+}
+
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Which one shows is decided up with the scheme, so the button is correct on
+   the first frame and needs no script to dress itself. The hidden labels are
+   switched by the same pair, which keeps the button's accessible name in step
+   with the icon. */
+.icon-sun {
+  display: var(--icon-sun);
+}
+
+.icon-moon {
+  display: var(--icon-moon);
 }
 
 
