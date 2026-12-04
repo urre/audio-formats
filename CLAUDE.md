@@ -33,15 +33,18 @@ src/
   consts.ts              site title + description, imported everywhere
   content.config.ts      the `formats` collection schema (Astro 5 glob loader)
   content/formats/*.mdx  one file per audio format — the actual content
+  services.ts            streaming service names, labels, icons and links
   components/
-    AudioTable.tsx       React island: the sortable comparison table
+    AudioTable.tsx       React island: the sortable, filterable table
     BaseHead.astro       <head> tags, SEO, canonical URL
-    Header/Footer/HeaderLink.astro
+    ThemeToggle.astro    light and dark switcher, in the header
+    Header.astro, Footer.astro
   layouts/BlogPost.astro layout for a single format page
   pages/
-    index.astro          home — loads the collection, renders AudioTable
+    index.astro          home: loads the collection, renders AudioTable
     [...slug].astro      one page per format
-    about.astro
+    llms.txt.ts          the collection as plain text, for crawlers
+    og/[...slug].png.ts  generated social cards
 public/
   icons/technologies/    per-format logos (svg, atmos is png)
   icons/services/        streaming service logos (Tidal, Qobuz, …)
@@ -83,15 +86,18 @@ To add a format: drop an `.mdx` file in `src/content/formats/`, add its logo to
   collections API. It is dead code — the live schema is `src/content.config.ts`,
   and the two have drifted (`highres` is a boolean in the real one, a string in
   the stale one). Don't edit the dead file.
-- `astro.config.mjs` still has `site: "https://example.com"`, so canonical URLs
-  and the sitemap are wrong in production. `@astrojs/sitemap` and `@astrojs/rss`
-  are installed but not wired up.
-- `AudioTable` is `client:load`, so the whole table ships as JS. Keep it light.
+- `@astrojs/rss` is installed but not wired up. `@astrojs/sitemap` is, and
+  `site` in `astro.config.mjs` points at the real URL, so canonical URLs and
+  the sitemap are correct.
+- `AudioTable` is `client:idle`, so the whole table ships as JS. Keep it light.
 - After upgrading Astro/React, clear the stale Vite prebundle or the island
   dies at hydration with `jsxDEV is not a function` (server HTML renders, then
   the table vanishes): `rm -rf node_modules/.vite .astro` and restart dev.
-- `AudioTable` renders list children without `key` props, so React logs a
-  warning on every render. Harmless, pre-existing.
+- The colour scheme is `light-dark()` throughout, which needs `color-scheme`
+  set on the root element. A colour added as a bare hex will not follow the
+  theme; a filter or any other non-colour that has to differ per scheme cannot
+  use `light-dark()` at all, and goes in the `[data-theme]` pair below the
+  token block.
 
 ## Style
 
